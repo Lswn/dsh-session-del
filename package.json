@@ -1,0 +1,81 @@
+{
+  "name": "dsh-session-file-delete",
+  "version": "0.2.0",
+  "type": "module",
+  "main": "./index.js",
+  "description": "DSH plugin: delete a conversation together with the workspace files it created. Watches new sessions with a metadata-only ownership log; no snapshots or backups.",
+  "license": "MIT",
+  "author": "Lswn",
+  "homepage": "https://github.com/Lswn/dsh-session-file-delete#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lswn/dsh-session-file-delete.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lswn/dsh-session-file-delete/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "deepseek-plugin",
+    "session",
+    "delete",
+    "cleanup",
+    "workspace",
+    "artifacts",
+    "file-ownership",
+    "watcher"
+  ],
+  "os": [
+    "win32"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/*.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "LICENSE-Eanrach.txt",
+    "LICENSE-ShirohaChan.txt",
+    "LICENSE-qingweimahuadong.txt"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.4.0-rc.2"
+  },
+  "scripts": {
+    "test": "node --test --test-isolation=none test/plugin.test.mjs test/ownership.test.mjs",
+    "pack:check": "npm pack --dry-run",
+    "prepublishOnly": "npm test"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-context-menu"
+      ]
+    }
+  }
+}
