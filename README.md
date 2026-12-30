@@ -1,6 +1,8 @@
 # dsh-session-file-delete
 
-简体中文 | [English](#english)
+[简体中文](#zh) | [English](#english)
+
+<a id="zh"></a>
 
 DeepSeek Harness 插件：**删除对话时，连同这个对话创建的工作区文件一起去掉。**
 
@@ -273,7 +275,7 @@ MIT。基于以下 MIT 许可项目改写（许可文本随包保留）：
 
 # English
 
-[简体中文](#dsh-session-file-delete) | English
+[简体中文](#zh) | [English](#english)
 
 A DeepSeek Harness plugin: **delete a conversation together with the workspace files it created.**
 
