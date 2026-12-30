@@ -27,11 +27,11 @@ import { FileOwnershipWatcher } from './lib/ownership-watcher.js'
 import { pathKey } from './lib/paths.js'
 import { removePreviewedFiles } from './lib/remove.js'
 
-export const name = 'session-file-delete'
+export const name = 'session-del'
 export const inject = ['workspaceRegistry', 'sessionPersistence', 'agents']
 
 /** Absolute logical channel prefix used by both halves. */
-export const CHANNEL = '/session-file-delete'
+export const CHANNEL = '/session-del'
 
 const PLUGIN_ROOT = dirname(fileURLToPath(import.meta.url))
 const PREVIEW_TTL_MS = 10 * 60 * 1000
@@ -582,7 +582,7 @@ async function doPreview(ctx, runtime, payload) {
       dshHome: dshHome(),
     })
   } catch (error) {
-    ctx.logger?.warn?.(`session-file-delete: reading the ownership log failed: ${errorMessage(error)}`)
+    ctx.logger?.warn?.(`session-del: reading the ownership log failed: ${errorMessage(error)}`)
   }
   const byPath = new Map()
   for (const file of discovery.files) byPath.set(pathKey(file.path), file)
@@ -670,7 +670,7 @@ async function doDelete(ctx, runtime, payload) {
     try {
       repaired = await repairWorkspaceRecords(ctx)
     } catch (error) {
-      ctx.logger?.warn?.(`session-file-delete: workspace metadata repair failed: ${errorMessage(error)}`)
+      ctx.logger?.warn?.(`session-del: workspace metadata repair failed: ${errorMessage(error)}`)
     }
 
     let snapshot
@@ -815,14 +815,14 @@ export async function releaseUntrackedAgent(ctx, sessionId) {
       }
     })
   } catch (error) {
-    ctx.logger?.warn?.(`session-file-delete: scanning Agent lifecycles failed: ${errorMessage(error)}`)
+    ctx.logger?.warn?.(`session-del: scanning Agent lifecycles failed: ${errorMessage(error)}`)
   }
   if (disposers.length === 0) return false
   for (const dispose of disposers) {
     try {
       await dispose()
     } catch (error) {
-      ctx.logger?.warn?.(`session-file-delete: releasing live Agent for "${id}" failed: ${errorMessage(error)}`)
+      ctx.logger?.warn?.(`session-del: releasing live Agent for "${id}" failed: ${errorMessage(error)}`)
     }
   }
   live = raw(ctx.agents?.get?.(id))
@@ -838,7 +838,7 @@ export function createRuntime(ctx) {
   // Keep the retained handles across a plugin HMR reload: the new instance
   // must still be able to release Agents that were created while the previous
   // instance was installed. Entries whose Agent is no longer live are dropped.
-  const handleStoreKey = Symbol.for('dsh.session-file-delete.agent-handles')
+  const handleStoreKey = Symbol.for('dsh.session-del.agent-handles')
   let agentHandles = globalThis[handleStoreKey]
   if (!(agentHandles instanceof Map)) {
     agentHandles = new Map()
@@ -883,10 +883,10 @@ export function createRuntime(ctx) {
         })
         runtime.watching = watcher
         void watcher.start().catch((error) => {
-          ctx.logger?.warn?.(`session-file-delete: owner watcher failed to start: ${errorMessage(error)}`)
+          ctx.logger?.warn?.(`session-del: owner watcher failed to start: ${errorMessage(error)}`)
         })
       } catch (error) {
-        ctx.logger?.warn?.(`session-file-delete: owner watcher setup failed: ${errorMessage(error)}`)
+        ctx.logger?.warn?.(`session-del: owner watcher setup failed: ${errorMessage(error)}`)
       }
     },
     mount(owner) {
@@ -910,7 +910,7 @@ export function createRuntime(ctx) {
       try {
         dispose = scoped.rpc.handle(CHANNEL, dispatch)
       } catch (error) {
-        ctx.logger?.warn?.(`session-file-delete: RPC channel registration failed: ${errorMessage(error)}`)
+        ctx.logger?.warn?.(`session-del: RPC channel registration failed: ${errorMessage(error)}`)
         return
       }
       runtime.rpcDispose = dispose
@@ -921,7 +921,7 @@ export function createRuntime(ctx) {
           } catch {
             // already disposed with its fiber
           }
-        }, 'session-file-delete: RPC channel')
+        }, 'session-del: RPC channel')
       } catch {
         // owner.effect is unavailable only in a bare test context
       }
@@ -1016,7 +1016,7 @@ export function createRuntime(ctx) {
               try {
                 await entry.handle.dispose()
               } catch (error) {
-                ctx.logger?.warn?.(`session-file-delete: releasing Agent for "${id}" failed: ${errorMessage(error)}`)
+                ctx.logger?.warn?.(`session-del: releasing Agent for "${id}" failed: ${errorMessage(error)}`)
               }
             })())
             continue
@@ -1028,7 +1028,7 @@ export function createRuntime(ctx) {
         jobs.push((async () => {
           const released = await releaseUntrackedAgent(ctx, id)
           if (!released) {
-            ctx.logger?.warn?.(`session-file-delete: live session "${id}" was loaded before this plugin; its write handle could not be released. Restart DSH and try again.`)
+            ctx.logger?.warn?.(`session-del: live session "${id}" was loaded before this plugin; its write handle could not be released. Restart DSH and try again.`)
           }
         })())
       }
@@ -1067,7 +1067,7 @@ export function createRuntime(ctx) {
       if (mapped !== null) {
         return { ok: false, error: { code: mapped.code, message: mapped.message, details: mapped.details ?? {} } }
       }
-      ctx.logger?.warn?.(`session-file-delete: request failed: ${errorMessage(error)}`)
+      ctx.logger?.warn?.(`session-del: request failed: ${errorMessage(error)}`)
       return {
         ok: false,
         error: { code: 'internal-error', message: errorMessage(error), details: {} },
@@ -1084,7 +1084,7 @@ export function createRuntime(ctx) {
  */
 export function apply(ctx) {
   const runtime = createRuntime(ctx)
-  ctx.effect(() => () => runtime.dispose(), 'session-file-delete: runtime')
+  ctx.effect(() => () => runtime.dispose(), 'session-del: runtime')
   runtime.startWatching()
   // The RPC channel needs the Connection service's own web context. Keep the
   // rest of the plugin service-only for hosts without a web server.

@@ -1,18 +1,18 @@
 {
-  "name": "dsh-session-file-delete",
-  "version": "0.2.1",
+  "name": "dsh-session-del",
+  "version": "0.3.0",
   "type": "module",
   "main": "./index.js",
   "description": "DSH plugin: delete a conversation together with the workspace files it created. Watches new sessions with a metadata-only ownership log; no snapshots or backups.",
   "license": "MIT",
   "author": "Lswn",
-  "homepage": "https://github.com/Lswn/dsh-session-file-delete#readme",
+  "homepage": "https://github.com/Lswn/dsh-session-del#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Lswn/dsh-session-file-delete.git"
+    "url": "git+https://github.com/Lswn/dsh-session-del.git"
   },
   "bugs": {
-    "url": "https://github.com/Lswn/dsh-session-file-delete/issues"
+    "url": "https://github.com/Lswn/dsh-session-del/issues"
   },
   "keywords": [
     "deepseek-harness",

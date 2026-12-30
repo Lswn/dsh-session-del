@@ -1,11 +1,11 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-session-file-delete',
+  id: 'dsh-session-del',
   factory(require) {
     const React = require('react')
     const h = React.createElement
     const { useEffect, useRef, useState, useSyncExternalStore } = React
 
-    const CHANNEL = '/session-file-delete'
+    const CHANNEL = '/session-del'
     const NS = 'sessionFileDelete'
     const ICON_KEY = 'sessionFileDelete.trash'
 
@@ -227,7 +227,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['connection', 'contextMenus', 'slots', 'locale'],
       apply(ctx) {
-        ctx.effect(() => ctx.locale.register(NS, DICTS), 'session-file-delete: locale')
+        ctx.effect(() => ctx.locale.register(NS, DICTS), 'session-del: locale')
         const t = ctx.locale.bind(NS)
 
         let dialog = null
@@ -252,7 +252,7 @@ window.__ModuleLoader__.load({
         ctx.effect(() => () => {
           generation += 1
           if (dialog !== null) publish(null)
-        }, 'session-file-delete: dialog state')
+        }, 'session-del: dialog state')
 
         const titleOf = (value) => (typeof value === 'string' && value.trim() !== '' ? value : t('dialog.untitled'))
         const activeLocale = () => {
@@ -779,7 +779,7 @@ window.__ModuleLoader__.load({
         }, TrashGlyph))
 
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
-          name: 'shell.overlay', id: 'session-file-delete-dialog', order: 1000,
+          name: 'shell.overlay', id: 'session-del-dialog', order: 1000,
         }, DeleteDialog))
 
         ctx.effect(() => ctx.contextMenus.register({
@@ -795,7 +795,7 @@ window.__ModuleLoader__.load({
             separatorBefore: true,
             run: () => { void beginDelete(target) },
           }],
-        }), 'session-file-delete: session menu')
+        }), 'session-del: session menu')
       },
     }
   },

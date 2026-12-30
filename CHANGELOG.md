@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 — 2026-12-31
+
+### Changed
+
+- Renamed the project, npm package and GitHub repository to **dsh-session-del**
+  (was `dsh-session-file-delete`). The plugin row id is now `session-del`, the client
+  module id is `dsh-session-del`, the RPC channel is `/session-del` and the overlay id is
+  `session-del-dialog`.
+- The ownership-log data directory stays `<DSH_HOME>/session-file-delete/ownership` so
+  existing logs remain valid; no data migration or copy is performed.
+- No functional changes.
+
 ## 0.2.1 — 2026-12-31
 
 ### Fixed

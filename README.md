@@ -1,4 +1,4 @@
-# dsh-session-file-delete
+# dsh-session-del
 
 [简体中文](#zh) | [English](#english)
 
@@ -39,19 +39,19 @@ DeepSeek Harness 插件：**删除对话时，连同这个对话创建的工作�
 从 npm（发布后）：
 
 ```powershell
-dsh plugin --profile desktop add dsh-session-file-delete
+dsh plugin --profile desktop add dsh-session-del
 ```
 
 或从 GitHub：
 
 ```powershell
-dsh plugin --profile desktop add github:Lswn/dsh-session-file-delete
+dsh plugin --profile desktop add github:Lswn/dsh-session-del
 ```
 
 本地开发用链接（不复制文件）：
 
 ```powershell
-dsh plugin --profile desktop add link:"F:\path\to\dsh-session-file-delete"
+dsh plugin --profile desktop add link:"F:\path\to\dsh-session-del"
 ```
 
 也可以在 DSH 的插件页面安装本地目录（Plugin Manager `install_bundle`，target 为目录的绝对路径）。
@@ -61,10 +61,10 @@ dsh plugin --profile desktop add link:"F:\path\to\dsh-session-file-delete"
 ## 升级
 
 ```powershell
-dsh plugin --profile desktop add dsh-session-file-delete@<版本号>
+dsh plugin --profile desktop add dsh-session-del@<版本号>
 ```
 
-**必须带版本号。** 不带版本时 pnpm 可能沿用锁文件里的旧版。包名是 `dsh-session-file-delete`。
+**必须带版本号。** 不带版本时 pnpm 可能沿用锁文件里的旧版。包名是 `dsh-session-del`。
 
 ## 配置
 
@@ -162,7 +162,7 @@ dsh plugin --profile desktop add dsh-session-file-delete@<版本号>
 
 ## 数据与资源
 
-- 归属日志：`<DSH_HOME>/session-file-delete/ownership/*.jsonl`，每条约数百字节，只记路径、大小、哈希，不存文件内容。通过插件成功删除对话后会移除该对话的记录；卸载插件不会自动清理已有日志，如需清理可手动删除 `session-file-delete` 目录。
+- 归属日志：`<DSH_HOME>/session-file-delete/ownership/*.jsonl`，每条约数百字节，只记路径、大小、哈希，不存文件内容。通过插件成功删除对话后会移除该对话的记录；卸载插件不会自动清理已有日志，如需清理可手动删除 `session-file-delete` 目录。（数据目录名自 0.3.0 起沿用旧名，让已有日志继续生效，不做迁移或复制。）
 - 内存态：预览令牌（10 分钟有效，最多 50 个）、最近运行会话的短宽限期表、Agent 句柄跟踪表。都不落盘，DSH 关闭或插件重载即丢失；0.2.1 起删除时会兜底释放加载前已存在的 live Agent。
 - 没有任何快照、内容备份、回滚或插件内文件回收站。
 
@@ -178,8 +178,8 @@ dsh plugin --profile desktop add dsh-session-file-delete@<版本号>
 
 | 文件 | 职责 |
 |---|---|
-| `index.js` | Host 入口；RPC `/session-file-delete`（`preview` / `delete`）；预览令牌；合并归属候选；调用 `deleteSession`；`workspace/session-stop` 释放 Agent（含 0.2.1 的加载前会话兜底）；清理投影缓存、迁移备份、归属日志 |
-| `client.js` | 浏览器半部（`window.__ModuleLoader__.load`，id `dsh-session-file-delete`）；中英字典；右键菜单图标与菜单项、确认弹窗、键盘焦点 |
+| `index.js` | Host 入口；RPC `/session-del`（`preview` / `delete`）；预览令牌；合并归属候选；调用 `deleteSession`；`workspace/session-stop` 释放 Agent（含 0.2.1 的加载前会话兜底）；清理投影缓存、迁移备份、归属日志 |
+| `client.js` | 浏览器半部（`window.__ModuleLoader__.load`，id `dsh-session-del`）；中英字典；右键菜单图标与菜单项、确认弹窗、键盘焦点 |
 | `lib/attribution.js` | 只读会话日志归属：`collectFileToolCreations`、`discoverCreatedFiles` |
 | `lib/shell.js` | shell 时间窗与工作区枚举 |
 | `lib/fence.js` | 工作区、DSH_HOME、包标记、符号链接围栏 |
@@ -193,14 +193,14 @@ dsh plugin --profile desktop add dsh-session-file-delete@<版本号>
 ## 2. 运行时契约
 
 ```js
-export const name = 'session-file-delete'
+export const name = 'session-del'
 export const inject = ['workspaceRegistry', 'sessionPersistence', 'agents']
-export const CHANNEL = '/session-file-delete'
+export const CHANNEL = '/session-del'
 export function apply(ctx) { /* createRuntime(ctx) + watcher + RPC */ }
 ```
 
-- Host 只 `insert` 一条 `session-file-delete` 行（`cordis.patch.yml`）；Client 半部在同一个包里。
-- RPC：`ctx.connection.rpc.handle('/session-file-delete', dispatch)`；`dispatch(endpoint, payload)` 返回 `{ok:true,value}` 或 `{ok:false,error:{code,message,details}}`。
+- Host 只 `insert` 一条 `session-del` 行（`cordis.patch.yml`）；Client 半部在同一个包里。
+- RPC：`ctx.connection.rpc.handle('/session-del', dispatch)`；`dispatch(endpoint, payload)` 返回 `{ok:true,value}` 或 `{ok:false,error:{code,message,details}}`。
 - Host 用到的 DSH 0.4 接口：`ctx.workspaceRegistry.list() / resolveBySession() / deleteSession()`、`ctx.sessionPersistence.list() / open(id,'read') / stat() / capabilities()`、`ctx.agents.list() / get()` 与 create/resume/createFromData 包装、`ctx.get('sessionProjectionCache')`、`ctx.get('sessions')`。
 - Client 用到的插槽：`contextMenus.register({ target: 'session' })`、`contextMenu.icon`、`shell.overlay`。
 
@@ -252,7 +252,7 @@ npm publish --access public
 ```
 
 - 版本在 `package.json`；发布前更新 `CHANGELOG.md`，重新 `npm pack`，重新 commit/tag。**不要覆盖已发布的版本。**
-- GitHub：`Lswn/dsh-session-file-delete`，分支 `main`，发布标签 `v0.2.1`。`package.json` 的 `homepage / repository / bugs` 已指向该仓库。
+- GitHub：`Lswn/dsh-session-del`，分支 `main`，发布标签 `v0.3.0`。`package.json` 的 `homepage / repository / bugs` 已指向该仓库。
 - 运行时依赖为空；发布包只含 `index.js`、`client.js`、`lib/*.js`、`cordis.patch.yml`、`locale/*.json`、`icon.svg`、README/CHANGELOG/LICENSE 及三份第三方许可。
 
 ## 来源与许可
@@ -312,19 +312,19 @@ The dialog may also mention DSH's stored session record and internal data, subag
 From npm (after publication):
 
 ```powershell
-dsh plugin --profile desktop add dsh-session-file-delete
+dsh plugin --profile desktop add dsh-session-del
 ```
 
 Or from GitHub:
 
 ```powershell
-dsh plugin --profile desktop add github:Lswn/dsh-session-file-delete
+dsh plugin --profile desktop add github:Lswn/dsh-session-del
 ```
 
 Local development uses a link (no file copy):
 
 ```powershell
-dsh plugin --profile desktop add link:"F:\path\to\dsh-session-file-delete"
+dsh plugin --profile desktop add link:"F:\path\to\dsh-session-del"
 ```
 
 You can also install a local directory from the DSH plugin page (Plugin Manager `install_bundle`, with the absolute directory as target).
@@ -334,10 +334,10 @@ After installing or upgrading, **a full DSH restart is recommended**: the owners
 ## Upgrade
 
 ```powershell
-dsh plugin --profile desktop add dsh-session-file-delete@<version>
+dsh plugin --profile desktop add dsh-session-del@<version>
 ```
 
-**Always include the version.** Without it pnpm may keep the locked older release. The package name is `dsh-session-file-delete`.
+**Always include the version.** Without it pnpm may keep the locked older release. The package name is `dsh-session-del`.
 
 ## Configuration
 
@@ -435,7 +435,7 @@ Paths explicitly created by file tools are exempt from the directory-skip list. 
 
 ## Data and resources
 
-- Ownership log: `<DSH_HOME>/session-file-delete/ownership/*.jsonl`, a few hundred bytes per record, paths/sizes/hashes only, no file contents. Deleting a conversation through the plugin removes its records; uninstalling the plugin does not delete existing logs (remove the `session-file-delete` directory manually if desired).
+- Ownership log: `<DSH_HOME>/session-file-delete/ownership/*.jsonl`, a few hundred bytes per record, paths/sizes/hashes only, no file contents. Deleting a conversation through the plugin removes its records; uninstalling the plugin does not delete existing logs (remove the `session-file-delete` directory manually if desired). Since 0.3.0 the data directory keeps its old name so existing logs stay valid; nothing is migrated or copied.
 - In-memory state: preview tokens (valid for 10 minutes, at most 50), the short grace table for recently running sessions, and the Agent handle table. None is persisted; all are lost when DSH closes or the plugin reloads. Since 0.2.1 deletion releases a live Agent from before the plugin loaded as a fallback.
 - No snapshots, content backups, rollback or in-plugin file trash.
 
@@ -451,8 +451,8 @@ A build-free, pure-ESM, zero-runtime-dependency DSH Host + Client plugin: the ho
 
 | File | Responsibility |
 |---|---|
-| `index.js` | Host entry; RPC `/session-file-delete` (`preview` / `delete`); preview tokens; merged ownership candidates; `deleteSession`; `workspace/session-stop` Agent release (including the 0.2.1 pre-loaded-session fallback); cleanup of projection cache, migration backups and ownership log |
-| `client.js` | Browser half (`window.__ModuleLoader__.load`, id `dsh-session-file-delete`); zh/en dictionaries; context-menu icon and item, confirmation dialog, keyboard focus |
+| `index.js` | Host entry; RPC `/session-del` (`preview` / `delete`); preview tokens; merged ownership candidates; `deleteSession`; `workspace/session-stop` Agent release (including the 0.2.1 pre-loaded-session fallback); cleanup of projection cache, migration backups and ownership log |
+| `client.js` | Browser half (`window.__ModuleLoader__.load`, id `dsh-session-del`); zh/en dictionaries; context-menu icon and item, confirmation dialog, keyboard focus |
 | `lib/attribution.js` | Read-only session-log attribution: `collectFileToolCreations`, `discoverCreatedFiles` |
 | `lib/shell.js` | Shell time windows and workspace enumeration |
 | `lib/fence.js` | Workspace, DSH_HOME, package-marker and symlink fences |
@@ -466,14 +466,14 @@ A build-free, pure-ESM, zero-runtime-dependency DSH Host + Client plugin: the ho
 ## 2. Runtime contract
 
 ```js
-export const name = 'session-file-delete'
+export const name = 'session-del'
 export const inject = ['workspaceRegistry', 'sessionPersistence', 'agents']
-export const CHANNEL = '/session-file-delete'
+export const CHANNEL = '/session-del'
 export function apply(ctx) { /* createRuntime(ctx) + watcher + RPC */ }
 ```
 
-- The host `insert`s one `session-file-delete` row (`cordis.patch.yml`); the client half ships in the same package.
-- RPC: `ctx.connection.rpc.handle('/session-file-delete', dispatch)`; `dispatch(endpoint, payload)` returns `{ok:true,value}` or `{ok:false,error:{code,message,details}}`.
+- The host `insert`s one `session-del` row (`cordis.patch.yml`); the client half ships in the same package.
+- RPC: `ctx.connection.rpc.handle('/session-del', dispatch)`; `dispatch(endpoint, payload)` returns `{ok:true,value}` or `{ok:false,error:{code,message,details}}`.
 - DSH 0.4 APIs used by the host: `ctx.workspaceRegistry.list() / resolveBySession() / deleteSession()`, `ctx.sessionPersistence.list() / open(id,'read') / stat() / capabilities()`, `ctx.agents.list() / get()` plus wrapping create/resume/createFromData, `ctx.get('sessionProjectionCache')`, `ctx.get('sessions')`.
 - Client slots: `contextMenus.register({ target: 'session' })`, `contextMenu.icon`, `shell.overlay`.
 
@@ -525,7 +525,7 @@ npm publish --access public
 ```
 
 - Version lives in `package.json`; before publishing update `CHANGELOG.md`, re-run `npm pack`, re-commit and re-tag. **Never overwrite an already published version.**
-- GitHub: `Lswn/dsh-session-file-delete`, branch `main`, release tag `v0.2.1`. `homepage / repository / bugs` in `package.json` already point there.
+- GitHub: `Lswn/dsh-session-del`, branch `main`, release tag `v0.3.0`. `homepage / repository / bugs` in `package.json` already point there.
 - Zero runtime dependencies; the published package contains only `index.js`, `client.js`, `lib/*.js`, `cordis.patch.yml`, `locale/*.json`, `icon.svg`, README/CHANGELOG/LICENSE and the three third-party licences.
 
 ## Sources and licence

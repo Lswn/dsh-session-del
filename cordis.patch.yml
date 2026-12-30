@@ -1,4 +1,4 @@
 # One Host plugin row; the Client half lives in the same package.
 - insert:
-    - id: session-file-delete
-      name: dsh-session-file-delete
+    - id: session-del
+      name: dsh-session-del
