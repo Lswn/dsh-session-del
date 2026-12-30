@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1 — 2026-12-31
+
+### Fixed
+
+- Deleting a session that was already loaded **before** the plugin was installed or updated no longer
+  needs a DSH restart first. When `workspace/session-stop` finds a live Agent missing from the
+  retained handle table, the plugin disposes that Agent's Cordis lifecycle effect
+  (`agentLoop.lifecycle(<sessionId>)`) — the same teardown as `AgentHandle.dispose()` — releasing the
+  Session writer so `deleteSession()` can take its locks. The lookup is feature-detected; on an
+  unknown Cordis layout the previous busy error is kept instead of guessing.
+
+### Tests
+
+- Added coverage for releasing an untracked live Agent (only the requested session's lifecycle
+  effect) and for the retained-handle path.
+
 ## 0.2.0 — 2026-12-31
 
 ### Added

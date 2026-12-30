@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Delete conversation and created files",
-    "description": "Does one thing: adds “Delete conversation and created files…” to the sidebar conversation menu. Before confirmation it shows the workspace files it plans to remove; after confirmation it removes the conversation record and then the regular files that conversation created. Version 0.2.0 watches workspaces and records newly created/modified paths, sizes and hashes for new conversations in a small plugin-owned ownership log (never file contents). Old conversations still use DSH session events and creation-time inference. It creates no snapshots, full backups or file trash. Existing files, files only modified/read/delivered, DSH plugin/skill packages and files outside the workspace are kept."
+    "description": "Does one thing: adds “Delete conversation and created files…” to the sidebar conversation menu. Before confirmation it shows the workspace files it plans to remove; after confirmation it removes the conversation record and then the regular files that conversation created. Version 0.2.x watches workspaces and records newly created/modified paths, sizes and hashes for new conversations in a small plugin-owned ownership log (never file contents). Old conversations still use DSH session events and creation-time inference. It creates no snapshots, full backups or file trash. Existing files, files only modified/read/delivered, DSH plugin/skill packages and files outside the workspace are kept."
   }
 }

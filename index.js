@@ -42,6 +42,7 @@ const PREVIEW_LIST_LIMIT = 100
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/
 const original = Symbol.for('cordis.original')
 const extend = Symbol.for('cordis.extend')
+const cordisEffect = Symbol.for('cordis.effect')
 const raw = (value) => value?.[original] ?? value
 
 /** A stable business failure understood by the Client half. */
@@ -760,6 +761,75 @@ async function doDelete(ctx, runtime, payload) {
 }
 
 /**
+ * Release a live Agent whose AgentHandle was created before this plugin
+ * instance loaded — for example right after installing or updating the plugin
+ * without restarting DSH. Such an Agent is not in runtime.handles, and DSH has
+ * no public "dispose by session id" method: the handle lives with the caller
+ * of agents.create/resume.
+ *
+ * The agent-loop factory registers one Cordis lifecycle effect per Agent on
+ * that owner context, labelled `agentLoop.lifecycle(<sessionId>)`; disposing
+ * that effect runs the same teardown as handle.dispose() (cancel, drain,
+ * unwind the agent scope, close the Session writer, detach). The lookup is
+ * fully feature-detected against the installed Cordis: when the layout is not
+ * recognised it returns false and the previous behavior (delete reports busy)
+ * is kept, so a future DSH release can never be broken by this fallback.
+ *
+ * @param {object} ctx - Host plugin context.
+ * @param {string} sessionId - Session whose live Agent should be released.
+ * @returns {Promise<boolean>} true when the Agent is no longer live.
+ */
+export async function releaseUntrackedAgent(ctx, sessionId) {
+  const id = String(sessionId)
+  let live = raw(ctx.agents?.get?.(id))
+  if (live === undefined) return true
+  const label = `agentLoop.lifecycle(${id})`
+  const disposers = []
+  try {
+    const registry = raw(ctx.registry ?? ctx.root?.registry)
+    registry?.forEach?.((runtime) => {
+      let fibers
+      try {
+        fibers = runtime?.fibers
+        if (fibers === undefined || fibers === null || typeof fibers[Symbol.iterator] !== 'function') return
+      } catch {
+        return
+      }
+      for (const fiber of fibers) {
+        let list
+        try {
+          list = fiber?._disposables
+          if (list === undefined || list === null || typeof list[Symbol.iterator] !== 'function') continue
+        } catch {
+          continue
+        }
+        for (const dispose of list) {
+          let meta
+          try {
+            meta = dispose?.[cordisEffect]
+          } catch {
+            meta = undefined
+          }
+          if (typeof dispose === 'function' && meta?.label === label) disposers.push(dispose)
+        }
+      }
+    })
+  } catch (error) {
+    ctx.logger?.warn?.(`session-file-delete: scanning Agent lifecycles failed: ${errorMessage(error)}`)
+  }
+  if (disposers.length === 0) return false
+  for (const dispose of disposers) {
+    try {
+      await dispose()
+    } catch (error) {
+      ctx.logger?.warn?.(`session-file-delete: releasing live Agent for "${id}" failed: ${errorMessage(error)}`)
+    }
+  }
+  live = raw(ctx.agents?.get?.(id))
+  return live === undefined
+}
+
+/**
  * Build the Host runtime. `dispatch` is exposed for the in-process test
  * harness; production wiring is in `apply`.
  */
@@ -938,18 +1008,27 @@ export function createRuntime(ctx) {
       for (const rawId of [...sessionIds].reverse()) {
         const id = String(rawId)
         const entry = runtime.handles.get(id)
-        if (entry === undefined) continue
         const live = raw(ctx.agents?.get?.(id))
-        if (live !== undefined && live !== entry.agent) {
+        if (entry !== undefined) {
           runtime.handles.delete(id)
-          continue
+          if (live === undefined || live === entry.agent) {
+            jobs.push((async () => {
+              try {
+                await entry.handle.dispose()
+              } catch (error) {
+                ctx.logger?.warn?.(`session-file-delete: releasing Agent for "${id}" failed: ${errorMessage(error)}`)
+              }
+            })())
+            continue
+          }
+          // The tracked Agent is gone and another instance is live under this
+          // id: release the live one through its lifecycle effect below.
         }
-        runtime.handles.delete(id)
+        if (live === undefined) continue
         jobs.push((async () => {
-          try {
-            await entry.handle.dispose()
-          } catch (error) {
-            ctx.logger?.warn?.(`session-file-delete: releasing Agent for "${id}" failed: ${errorMessage(error)}`)
+          const released = await releaseUntrackedAgent(ctx, id)
+          if (!released) {
+            ctx.logger?.warn?.(`session-file-delete: live session "${id}" was loaded before this plugin; its write handle could not be released. Restart DSH and try again.`)
           }
         })())
       }

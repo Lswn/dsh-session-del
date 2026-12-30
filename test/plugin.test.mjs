@@ -339,3 +339,96 @@ test('removePreviewedFiles refuses a file changed after preview', async () => {
   assert.equal(existsSync(changed), true)
   rmSync(root, { recursive: true, force: true })
 })
+
+test('session-stop releases a live Agent whose handle predates this plugin instance', async () => {
+  const effectSymbol = Symbol.for('cordis.effect')
+  const live = new Map([['preloaded', { id: 'preloaded' }], ['other', { id: 'other' }]])
+  const disposed = []
+  let otherDisposed = false
+  const targetDisposer = async () => {
+    disposed.push('preloaded')
+    live.delete('preloaded')
+  }
+  targetDisposer[effectSymbol] = { label: 'agentLoop.lifecycle(preloaded)', children: [] }
+  const otherDisposer = async () => { otherDisposed = true }
+  otherDisposer[effectSymbol] = { label: 'agentLoop.lifecycle(other)', children: [] }
+  const fibers = [
+    { _disposables: new Set([otherDisposer]) },
+    { _disposables: new Set([targetDisposer]) },
+  ]
+  const handlers = new Map()
+  const ctx = {
+    agents: {
+      get: (id) => live.get(id),
+      list: () => [...live.values()],
+    },
+    registry: {
+      forEach(callback) {
+        callback({ fibers })
+      },
+    },
+    logger: { warn() {}, info() {}, error() {} },
+    get() { return undefined },
+    on(name, handler) {
+      if (!handlers.has(name)) handlers.set(name, new Set())
+      handlers.get(name).add(handler)
+      return () => handlers.get(name)?.delete(handler)
+    },
+    emit() {},
+  }
+  const runtime = createRuntime(ctx)
+  try {
+    for (const handler of handlers.get('workspace/session-stop') ?? []) {
+      await handler({ sessionIds: ['preloaded'] })
+    }
+    assert.deepEqual(disposed, ['preloaded'])
+    assert.equal(live.has('preloaded'), false)
+    assert.equal(live.has('other'), true)
+    assert.equal(otherDisposed, false)
+  } finally {
+    runtime.dispose?.()
+  }
+})
+
+test('session-stop still disposes a tracked handle returned by agents.create', async () => {
+  const live = new Map()
+  let handleDisposed = false
+  const handlers = new Map()
+  const ctx = {
+    agents: {
+      get: (id) => live.get(id),
+      list: () => [...live.values()],
+      async create() {
+        const agent = { id: 'tracked' }
+        live.set('tracked', agent)
+        return {
+          agent,
+          async dispose() {
+            handleDisposed = true
+            live.delete('tracked')
+          },
+        }
+      },
+    },
+    logger: { warn() {}, info() {}, error() {} },
+    get() { return undefined },
+    on(name, handler) {
+      if (!handlers.has(name)) handlers.set(name, new Set())
+      handlers.get(name).add(handler)
+      return () => handlers.get(name)?.delete(handler)
+    },
+    emit() {},
+  }
+  const runtime = createRuntime(ctx)
+  try {
+    const handle = await ctx.agents.create()
+    assert.equal(handle.agent.id, 'tracked')
+    for (const handler of handlers.get('workspace/session-stop') ?? []) {
+      await handler({ sessionIds: ['tracked'] })
+    }
+    assert.equal(handleDisposed, true)
+    assert.equal(live.has('tracked'), false)
+  } finally {
+    runtime.dispose?.()
+  }
+})
