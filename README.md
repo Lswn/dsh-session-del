@@ -9,7 +9,7 @@
 
 ## 简体中文
 
-> DeepSeek Harness 插件：**删除一个对话，同时删掉这个对话创建的工作区文件。**
+> DeepSeek Harness 插件：**删除对话时一并删掉它创建的工作区文件** | 归属日志只记路径与哈希，空目录一并清理，其余文件不动
 
 `dsh-session-del`（前身 `dsh-session-file-delete`）只做一件事：在侧边栏对话菜单里加一个 **「删除对话及生成文件…」**。确认后先删除对话记录，再删除这个对话创建的普通文件；其他文件一律保留。
 
@@ -202,7 +202,7 @@ MIT © Lswn（作者与唯一贡献者）。
 
 [简体中文](#简体中文) | [English](#english)
 
-> A DeepSeek Harness plugin: **delete a conversation and the workspace files it created.**
+> A DeepSeek Harness plugin: **delete a conversation and the workspace files it created** | metadata-only ownership log, emptied folders cleaned up, everything else left alone
 
 `dsh-session-del` (formerly `dsh-session-file-delete`) does one thing: it adds **"Delete conversation and created files…"** to the sidebar conversation menu. After you confirm, it deletes the conversation record first and then the regular files that conversation created. Everything else is left alone.
 

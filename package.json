@@ -3,7 +3,7 @@
   "version": "0.4.0",
   "type": "module",
   "main": "./index.js",
-  "description": "DSH plugin: delete a conversation together with the workspace files it created. Watches new sessions with a metadata-only ownership log; no snapshots or backups.",
+  "description": "DeepSeek Harness 插件：删除对话时一并删掉它创建的工作区文件 | 归属日志只记路径与哈希，空目录一并清理，其余文件不动",
   "license": "MIT",
   "author": "Lswn",
   "homepage": "https://github.com/Lswn/dsh-session-del#readme",
