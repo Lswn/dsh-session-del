@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-del",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "main": "./index.js",
   "description": "DSH plugin: delete a conversation together with the workspace files it created. Watches new sessions with a metadata-only ownership log; no snapshots or backups.",

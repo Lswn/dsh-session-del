@@ -278,6 +278,7 @@ test('preview then delete removes the session first and only unchanged previewed
     assert.equal(deleteResponse.ok, true)
     const value = deleteResponse.value
     assert.equal(value.removedFiles, 2)
+    assert.equal(value.removedDirectories, 0)
     assert.equal(value.skippedFiles, 1)
     assert.equal(value.failedFiles, 0)
     assert.equal(value.fileSkipped[0]?.reason, 'changed-since-preview')
@@ -337,6 +338,58 @@ test('removePreviewedFiles refuses a file changed after preview', async () => {
   assert.equal(result.skippedCount, 1)
   assert.equal(existsSync(normal), false)
   assert.equal(existsSync(changed), true)
+  rmSync(root, { recursive: true, force: true })
+})
+
+test('removePreviewedFiles removes only directories emptied by the removed files', async () => {
+  const root = makeTempRoot('prune')
+  const work = join(root, 'work')
+  const home = join(root, 'home')
+  mkdirSync(home, { recursive: true })
+  mkdirSync(join(work, 'a', 'b'), { recursive: true })
+  writeFileSync(join(work, 'a', 'b', 'deep.txt'), 'x')
+  writeFileSync(join(work, 'a', 'keep.txt'), 'keep')
+  mkdirSync(join(work, 'x', 'y'), { recursive: true })
+  writeFileSync(join(work, 'x', 'y', 'one.txt'), '1')
+  writeFileSync(join(work, 'x', 'y', 'two.txt'), '2')
+  mkdirSync(join(work, 'z'), { recursive: true })
+  writeFileSync(join(work, 'z', 'file.txt'), 'f')
+  writeFileSync(join(work, 'z', 'other.txt'), 'o')
+  mkdirSync(join(work, 'already-empty'), { recursive: true })
+  writeFileSync(join(work, 'top.txt'), 't')
+  mkdirSync(join(work, 'excluded'), { recursive: true })
+  writeFileSync(join(work, 'excluded', 'f.txt'), 'e')
+  const files = []
+  for (const rel of [
+    'a/b/deep.txt', 'x/y/one.txt', 'x/y/two.txt', 'z/file.txt', 'top.txt', 'excluded/f.txt',
+  ]) {
+    const info = await lstat(join(work, rel), { bigint: true })
+    files.push({
+      path: join(work, rel),
+      display: rel,
+      root: work,
+      identity: identityOf(info),
+    })
+  }
+  const result = await removePreviewedFiles(files, {
+    dshHome: home,
+    extraExcludes: [join(work, 'excluded')],
+  })
+  assert.equal(result.removedCount, 5)
+  assert.equal(result.removedDirectoryCount, 3)
+  assert.deepEqual([...result.removedDirectories].sort(), ['a/b', 'x', 'x/y'])
+  assert.equal(existsSync(join(work, 'a', 'b')), false)
+  assert.equal(existsSync(join(work, 'a', 'keep.txt')), true)
+  assert.equal(existsSync(join(work, 'a')), true)
+  assert.equal(existsSync(join(work, 'x')), false)
+  assert.equal(existsSync(join(work, 'z', 'file.txt')), false)
+  assert.equal(existsSync(join(work, 'z', 'other.txt')), true)
+  assert.equal(existsSync(join(work, 'already-empty')), true)
+  assert.equal(existsSync(join(work, 'top.txt')), false)
+  assert.equal(existsSync(work), true)
+  assert.equal(existsSync(join(work, 'excluded', 'f.txt')), true)
+  assert.equal(result.skippedCount, 1)
+  assert.equal(result.skipped[0]?.reason, 'excluded')
   rmSync(root, { recursive: true, force: true })
 })
 

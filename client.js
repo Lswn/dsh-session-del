@@ -25,7 +25,7 @@ window.__ModuleLoader__.load({
         'dialog.itemMembership': 'Remove it from its workspace and clear its pin and archive status',
         'dialog.itemBackups': 'Remove old migration backups left by this conversation ({size})',
         'dialog.itemDescendants': 'Subagent and side-conversation sessions created by this session ({count})',
-        'dialog.keep': 'Only regular files newly created by this conversation and listed here are planned for deletion. Existing files, files only modified, read, or delivered via present are kept. DSH plugin/skill packages, files outside the workspace, and empty folders are not removed.',
+        'dialog.keep': 'Only regular files newly created by this conversation and listed here are planned for deletion. Existing files, files only modified, read, or delivered via present are kept. DSH plugin/skill packages and files outside the workspace are not removed. Directories that become empty after those files are removed are deleted too; folders that were already empty are not.',
         'dialog.runningNote': 'Work still running in this session is stopped before deletion.',
         'dialog.deleting': 'Deleting the conversation and its created files…',
         'dialog.close': 'Close',
@@ -37,7 +37,7 @@ window.__ModuleLoader__.load({
         'dialog.resultBody': 'The conversation record has been deleted. Some planned workspace files were not removed:',
         'dialog.titleResultCleanup': 'Conversation deleted, with other cleanup notes',
         'dialog.resultBodyCleanup': 'The conversation record has been deleted and the previewed workspace files were handled as planned. These other cleanup notes remain:',
-        'dialog.resultCounts': 'Removed {removed} files ({size}); skipped {skipped}; failed {failed}.',
+        'dialog.resultCounts': 'Removed {removed} files ({size}) and {folders} emptied folders; skipped {skipped}; failed {failed}.',
         'dialog.failedHeading': 'Failed to delete',
         'dialog.skippedHeading': 'Skipped',
         'dialog.cleanupHeading': 'Other cleanup notes',
@@ -68,6 +68,7 @@ window.__ModuleLoader__.load({
         'error.previewExpired': 'The file preview expired or no longer matches this conversation. Reopen the dialog.',
         'error.internal': 'Deletion didn’t finish. Some files or records may already have been removed.',
         'notify.deleted': 'Deleted “{title}” and {count} created files ({size})',
+        'notify.folders': ', and deleted {count} emptied folders',
         'notify.deletedWarnings': 'Deleted “{title}” and {count} created files, but some previewed files were skipped or cleanup steps failed.',
         'notify.failed': 'Couldn’t delete the conversation: {reason}',
         'file.tool': 'file tool',
@@ -95,7 +96,7 @@ window.__ModuleLoader__.load({
         'dialog.itemMembership': '从工作区移除，并清除置顶和归档状态',
         'dialog.itemBackups': '清理该对话遗留的旧迁移备份（{size}）',
         'dialog.itemDescendants': '由该会话创建的子代理及侧边对话会话（{count} 个）',
-        'dialog.keep': '只计划删除本对话新建且列在这里的普通文件；原有文件、只被修改/读取或仅通过 present 交付的文件会保留；DSH 插件/技能包、工作区外文件和空文件夹不会删除。',
+        'dialog.keep': '只计划删除本对话新建且列在这里的普通文件；原有文件、只被修改/读取或仅通过 present 交付的文件会保留；DSH 插件/技能包与工作区外文件不会删除。这些文件删除后变空的目录会一并删除；原本就是空的目录不会删除。',
         'dialog.runningNote': '删除前会停止此会话中仍在运行的工作。',
         'dialog.deleting': '正在删除对话及其创建的文件…',
         'dialog.close': '关闭',
@@ -107,7 +108,7 @@ window.__ModuleLoader__.load({
         'dialog.resultBody': '对话记录已删除，以下计划中的工作区文件未全部删除：',
         'dialog.titleResultCleanup': '对话已删除，但还有其他清理提示',
         'dialog.resultBodyCleanup': '对话记录已删除，预览中的工作区文件已按计划处理完毕；以下是其他清理提示：',
-        'dialog.resultCounts': '已删除 {removed} 个（{size}）；跳过 {skipped} 个；删除失败 {failed} 个。',
+        'dialog.resultCounts': '已删除 {removed} 个（{size}），并删除 {folders} 个空出来的目录；跳过 {skipped} 个；删除失败 {failed} 个。',
         'dialog.failedHeading': '删除失败',
         'dialog.skippedHeading': '已跳过',
         'dialog.cleanupHeading': '其他清理提示',
@@ -138,6 +139,7 @@ window.__ModuleLoader__.load({
         'error.previewExpired': '文件清单已过期或与当前对话不匹配，请重新打开对话窗口。',
         'error.internal': '删除未完成，部分文件或记录可能已被移除。',
         'notify.deleted': '已删除“{title}”及 {count} 个创建的文件（{size}）',
+        'notify.folders': '，并删除 {count} 个空出来的目录',
         'notify.deletedWarnings': '已删除“{title}”及 {count} 个创建的文件，但部分预览文件被跳过或其他清理步骤失败。',
         'notify.failed': '无法删除对话：{reason}',
         'file.tool': '文件工具',
@@ -398,6 +400,7 @@ window.__ModuleLoader__.load({
             clearDeletedView(sessionId)
             const removedFiles = Number(value.removedFiles) || 0
             const removedBytes = Number(value.removedFileBytes) || 0
+            const removedFolders = Number(value.removedDirectories) || 0
             const skippedFiles = Number(value.skippedFiles) || 0
             const failedFiles = Number(value.failedFiles) || 0
             const cleanupWarnings = Array.isArray(value.cleanupWarnings)
@@ -412,6 +415,7 @@ window.__ModuleLoader__.load({
               title: titleOf(title),
               count: removedFiles,
               size: formatBytes(removedBytes),
+              folders: removedFolders > 0 ? t('notify.folders', { count: removedFolders }) : '',
             }), true)
           } catch (error) {
             if (mine !== generation) return
@@ -610,6 +614,7 @@ window.__ModuleLoader__.load({
               h('p', { className: 'sd-text' }, t('dialog.resultCounts', {
                 removed: Number(result.removedFiles) || 0,
                 size: formatBytes(Number(result.removedFileBytes) || 0),
+                folders: Number(result.removedDirectories) || 0,
                 skipped: Number(result.skippedFiles) || 0,
                 failed: Number(result.failedFiles) || 0,
               })),

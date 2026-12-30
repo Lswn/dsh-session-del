@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.4.0 — 2026-12-31
+
+### Added
+
+- Empty-directory cleanup: after the previewed files are removed, the directories those removals
+  left empty are removed bottom-up (`rmdir`, non-recursive) until a directory is not empty or the
+  workspace root is reached. Only directories emptied by this deletion are touched; pre-existing
+  empty folders and folders still holding anything (including skipped files) stay. Each directory
+  re-checks the same workspace / DSH_HOME / extra-excludes fences, and a directory that cannot be
+  removed is listed in the cleanup notes instead of failing the deletion.
+
+### Changed
+
+- The confirmation dialog's keep note, result counts, success toast, README (Chinese and English)
+  and locale metadata describe the empty-directory cleanup.
+- README replaced with the conventional open-source layout (Chinese + English).
+
+### Tests
+
+- Added a test for pruning only emptied directories (nested chain, non-empty folder, pre-existing
+  empty folder, excluded folder, workspace root). `npm test`: 10/10 pass.
+
 ## 0.3.0 — 2026-12-31
 
 ### Changed

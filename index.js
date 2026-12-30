@@ -719,13 +719,20 @@ async function doDelete(ctx, runtime, payload) {
       fileCleanup = {
         removedCount: 0,
         removedBytes: 0,
+        removedDirectories: [],
+        removedDirectoryCount: 0,
         skippedCount: 0,
         failedCount: plan.files.length,
         failed: [{ display: '(file cleanup)', reason: errorMessage(error) }],
         skipped: [],
+        directoryFailures: [],
+        directoryFailureCount: 0,
       }
     }
     const cleanupWarnings = [...cleanup.warnings]
+    for (const failure of fileCleanup.directoryFailures ?? []) {
+      cleanupWarnings.push(`empty directory ${failure.display}: ${failure.reason}`)
+    }
     try {
       await runtime.ownership.removeSessions(cleanupIds)
     } catch (error) {
@@ -748,6 +755,7 @@ async function doDelete(ctx, runtime, payload) {
       emittedRemovalEvents: cleanup.emittedRemovalEvents,
       removedFiles: fileCleanup.removedCount,
       removedFileBytes: fileCleanup.removedBytes,
+      removedDirectories: fileCleanup.removedDirectoryCount ?? 0,
       skippedFiles: fileCleanup.skippedCount,
       failedFiles: fileCleanup.failedCount,
       cleanupWarnings,
