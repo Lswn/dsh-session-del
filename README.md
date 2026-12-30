@@ -51,7 +51,7 @@
 
 ## 安装
 
-从 npm（发布后）：
+从 npm：
 
 ```powershell
 dsh plugin --profile desktop add dsh-session-del
@@ -244,7 +244,7 @@ Confirmation: file list, count, size, source labels
 
 ## Install
 
-From npm (after publication):
+From npm:
 
 ```powershell
 dsh plugin --profile desktop add dsh-session-del
