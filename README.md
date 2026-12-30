@@ -48,14 +48,6 @@ dsh plugin --profile desktop add dsh-session-del
 dsh plugin --profile desktop add github:Lswn/dsh-session-del
 ```
 
-本地开发用链接（不复制文件）：
-
-```powershell
-dsh plugin --profile desktop add link:"F:\path\to\dsh-session-del"
-```
-
-也可以在 DSH 的插件页面安装本地目录（Plugin Manager `install_bundle`，target 为目录的绝对路径）。
-
 安装或升级后**建议完整重启一次 DSH**：归属监听只会从插件加载后开始记录，越早加载越完整。自 0.2.1 起无需先重启也能删除在插件加载前就已打开的会话——删除时会尝试释放该会话的 live Agent（见第二部分）。
 
 ## 升级
@@ -320,14 +312,6 @@ Or from GitHub:
 ```powershell
 dsh plugin --profile desktop add github:Lswn/dsh-session-del
 ```
-
-Local development uses a link (no file copy):
-
-```powershell
-dsh plugin --profile desktop add link:"F:\path\to\dsh-session-del"
-```
-
-You can also install a local directory from the DSH plugin page (Plugin Manager `install_bundle`, with the absolute directory as target).
 
 After installing or upgrading, **a full DSH restart is recommended**: the ownership watcher only records from the moment the plugin loads. Since 0.2.1 you no longer *have* to restart first to delete a session that was already open before the plugin loaded — deletion tries to release that session's live Agent (see Part 2).
 
